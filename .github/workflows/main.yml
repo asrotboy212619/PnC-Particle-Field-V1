@@ -9,9 +9,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Get FFGL SDK
         run: git clone --depth 1 https://github.com/resolume/ffgl.git ffgl-sdk
+      - name: Install GLEW
+        run: '& "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install glew:x64-windows-static'
       - name: Build
         run: |
-          cmake -S . -B build -A x64 -DFFGL_DIR="${{ github.workspace }}/ffgl-sdk"
+          cmake -S . -B build -A x64 -DFFGL_DIR="${{ github.workspace }}/ffgl-sdk" -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
           cmake --build build --config Release
       - uses: actions/upload-artifact@v4
         with:
